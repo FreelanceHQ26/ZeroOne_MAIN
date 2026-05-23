@@ -1,45 +1,47 @@
 import Contact from "../models/contactModel.js";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+const sendLeadEmail = async (lead) => {
+  try {
+    const { data, error } = await resend.emails.send({
+      from: "FreelanceHQ <onboarding@resend.dev>",
+      to: [process.env.NOTIFY_EMAIL],
+      subject: `New Lead from ${lead.name}`,
+      html: `
+        <h2>New Lead Received</h2>
+        <p><strong>Name:</strong> ${lead.name}</p>
+        <p><strong>Business:</strong> ${lead.business || "-"}</p>
+        <p><strong>Phone:</strong> ${lead.phone}</p>
+        <p><strong>Email:</strong> ${lead.email}</p>
+        <p><strong>Budget:</strong> ${lead.budget || "-"}</p>
+        <p><strong>Project Type:</strong> ${lead.type || "-"}</p>
+        <p><strong>Message:</strong> ${lead.message}</p>
+      `,
+    });
+
+    if (error) {
+      console.error("Resend email failed:", error);
+      return;
+    }
+
+    console.log("Resend email sent:", data);
+  } catch (emailError) {
+    console.error("Email sending failed:", emailError.message);
+  }
+};
 
 export const createContact = async (req, res) => {
   try {
     const newContact = new Contact(req.body);
     await newContact.save();
 
-    try {
-     const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false,
-  family: 4,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
-
-      await transporter.sendMail({
-        from: process.env.EMAIL_USER,
-        to: process.env.NOTIFY_EMAIL,
-        subject: `New Lead from ${req.body.name}`,
-        html: `
-          <h2>New Lead Received</h2>
-          <p><strong>Name:</strong> ${req.body.name}</p>
-          <p><strong>Business:</strong> ${req.body.business || "-"}</p>
-          <p><strong>Phone:</strong> ${req.body.phone}</p>
-          <p><strong>Email:</strong> ${req.body.email}</p>
-          <p><strong>Budget:</strong> ${req.body.budget || "-"}</p>
-          <p><strong>Project Type:</strong> ${req.body.type || "-"}</p>
-          <p><strong>Message:</strong> ${req.body.message}</p>
-        `,
-      });
-    } catch (emailError) {
-      console.error("Email sending failed:", emailError.message);
-    }
-
-    return res.status(201).json({
+    res.status(201).json({
       message: "Message saved successfully",
     });
+
+    sendLeadEmail(req.body);
   } catch (error) {
     console.error("Contact form error:", error);
 
