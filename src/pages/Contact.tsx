@@ -222,14 +222,18 @@ const Contact = () => {
                   />
                 </div>
 
-                <div className="mt-1">
-                  <Turnstile
-                    siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
-                    onSuccess={(token) => setCaptchaToken(token)}
-                    onExpire={() => setCaptchaToken("")}
-                    onError={() => setCaptchaToken("")}
-                  />
-                </div>
+                <div className="mt-3 min-h-[70px]">
+  <Turnstile
+    siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+    options={{
+      theme: "dark",
+      size: "normal",
+    }}
+    onSuccess={(token) => setCaptchaToken(token)}
+    onExpire={() => setCaptchaToken("")}
+    onError={() => setCaptchaToken("")}
+  />
+</div>
 
                 <Button
                   type="submit"
