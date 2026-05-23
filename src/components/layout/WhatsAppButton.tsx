@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 export const WhatsAppButton = () => {
-  const phone = "919876543210";
+  const phone = "917980584154";
   const message = encodeURIComponent("Hi Freelance HQ! I'd like a free quote for a website.");
 
   return (
