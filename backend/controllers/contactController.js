@@ -7,15 +7,16 @@ export const createContact = async (req, res) => {
     await newContact.save();
 
     try {
-      const transporter = nodemailer.createTransport({
+     const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
   port: 587,
   secure: false,
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
+  family: 4,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
 
       await transporter.sendMail({
         from: process.env.EMAIL_USER,
