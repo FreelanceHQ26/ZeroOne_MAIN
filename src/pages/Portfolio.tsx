@@ -16,12 +16,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { isAdmin, loginAdmin, logoutAdmin } from "@/lib/admin";
+import { isAdmin, logoutAdmin } from "@/lib/admin";
 import {
-  addProject,
-  deleteProject,
   fileToDataUrl,
-  loadProjects,
   type Project,
 } from "@/lib/portfolio-store";
 
@@ -44,25 +41,71 @@ const Portfolio = () => {
   const [image, setImage] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
 
+  const fetchProjects = async () => {
+    try {
+      const response = await fetch("http://localhost:5000/api/portfolio");
+      if (!response.ok) {
+        throw new Error("Failed to load projects");
+      }
+
+      const data = await response.json();
+      setProjects(
+        Array.isArray(data)
+          ? data.map((project: any) => ({
+              id: project._id || project.id || crypto.randomUUID(),
+              title: project.title,
+              category: project.category,
+              type: project.description || "Business",
+              url: project.liveUrl || undefined,
+              image: project.image,
+              createdAt: project.createdAt ? new Date(project.createdAt).getTime() : Date.now(),
+            }))
+          : []
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     setAdmin(isAdmin());
-    setProjects(loadProjects());
+    void fetchProjects();
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginAdmin(email, pass)) {
+
+    try {
+      const response = await fetch("http://localhost:5000/api/admin/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password: pass,
+        }),
+      });
+
+      if (!response.ok) {
+        alert("Invalid credentials");
+        return;
+      }
+
+      const data = await response.json();
+
+      localStorage.setItem("adminToken", data.token);
+      localStorage.setItem("isAdmin", "true");
+
+      
       setAdmin(true);
       setLoginOpen(false);
       setEmail("");
       setPass("");
       toast({ title: "Welcome back, admin!" });
-    } else {
-      toast({
-        title: "Invalid credentials",
-        description: "Email is not on the allow-list or passphrase is wrong.",
-        variant: "destructive",
-      });
+      
+    } catch (error) {
+      alert("Login failed");
     }
   };
 
@@ -92,23 +135,65 @@ const Portfolio = () => {
       return;
     }
     setSubmitting(true);
-    addProject({ title, category, type, url: url || undefined, image });
-    setProjects(loadProjects());
-    setSubmitting(false);
-    setUploadOpen(false);
-    setTitle("");
-    setCategory("");
-    setType("Business");
-    setUrl("");
-    setImage("");
-    toast({ title: "Project added", description: "It now appears in your portfolio." });
+
+    try {
+      const response = await fetch("http://localhost:5000/api/portfolio", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+        },
+        body: JSON.stringify({
+          title,
+          category,
+          description: type,
+          image,
+          liveUrl: url || "",
+          githubUrl: "",
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Upload failed");
+      }
+
+      await fetchProjects();
+      setSubmitting(false);
+      setUploadOpen(false);
+      setTitle("");
+      setCategory("");
+      setType("Business");
+      setUrl("");
+      setImage("");
+      toast({ title: "Project added", description: "It now appears in your portfolio." });
+    } catch (error) {
+      setSubmitting(false);
+      toast({ title: "Upload failed", variant: "destructive" });
+    }
   };
 
-  const handleDelete = (id: string) => {
-    deleteProject(id);
-    setProjects(loadProjects());
+ const handleDelete = async (id: string) => {
+  try {
+    const response = await fetch(`http://localhost:5000/api/portfolio/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Delete failed");
+    }
+
+    await fetchProjects();
     toast({ title: "Project removed" });
-  };
+  } catch (error) {
+    toast({
+      title: "Delete failed",
+      variant: "destructive",
+    });
+  }
+};
 
   return (
     <>
@@ -178,7 +263,7 @@ const Portfolio = () => {
                         src={p.image}
                         alt={`${p.title} website mockup`}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>
                     <div className="p-5">
@@ -308,7 +393,7 @@ const Portfolio = () => {
               />
               {image && (
                 <div className="rounded-lg border border-border overflow-hidden mt-2">
-                  <img src={image} alt="preview" className="w-full h-40 object-cover" />
+                  <img src={image} alt="preview" className="w-full h-40 object-contain object-center" />
                 </div>
               )}
             </div>

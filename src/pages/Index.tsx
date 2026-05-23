@@ -64,7 +64,7 @@ const Index = () => {
             className="max-w-4xl mx-auto text-center"
           >
             <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 text-xs font-semibold rounded-full bg-primary/10 text-primary border border-primary/20">
-              <Sparkles className="h-3 w-3" /> Trusted by 80+ local businesses
+              <Sparkles className="h-3 w-3" /> Trusted by 10+ local businesses
             </span>
             <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
               Affordable Websites <br className="hidden sm:block" />
@@ -92,7 +92,7 @@ const Index = () => {
             className="mt-20 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-3xl mx-auto"
           >
             {[
-              { n: 80, s: "+", l: "Projects" },
+              { n: 10, s: "+", l: "Projects" },
               { n: 4, s: ".9★", l: "Avg Rating" },
               { n: 98, s: "%", l: "Client Retention" },
               { n: 5, s: "d", l: "Avg Delivery" },

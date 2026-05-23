@@ -55,8 +55,8 @@ export const Footer = () => {
         <div>
           <h3 className="font-semibold text-foreground mb-4">Contact</h3>
           <ul className="space-y-3 text-sm text-muted-foreground">
-            <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-primary" /> hello@freelancehq.com</li>
-            <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-primary" /> +91 98765 43210</li>
+            <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-primary" /> freelancehq26@gmail.com</li>
+            <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-primary" /> 9831939156 / 7980584154</li>
             <li className="flex items-center gap-3"><MapPin className="h-4 w-4 text-primary" /> Remote · India</li>
           </ul>
         </div>
