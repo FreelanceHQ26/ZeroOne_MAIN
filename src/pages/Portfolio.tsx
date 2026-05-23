@@ -43,7 +43,7 @@ const Portfolio = () => {
 
   const fetchProjects = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/portfolio");
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/portfolio`);
       if (!response.ok) {
         throw new Error("Failed to load projects");
       }
@@ -76,7 +76,9 @@ const Portfolio = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:5000/api/admin/login", {
+      const response = await fetch(
+  `${import.meta.env.VITE_API_BASE_URL}/admin/login`,
+  {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -137,7 +139,8 @@ const Portfolio = () => {
     setSubmitting(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/portfolio", {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/portfolio`
+        , {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -174,7 +177,7 @@ const Portfolio = () => {
 
  const handleDelete = async (id: string) => {
   try {
-    const response = await fetch(`http://localhost:5000/api/portfolio/${id}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/portfolio/${id}`, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
