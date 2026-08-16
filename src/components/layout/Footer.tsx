@@ -7,12 +7,7 @@ export const Footer = () => {
       <div className="container mx-auto container-px py-16 grid gap-12 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <Link to="/" className="flex items-center gap-2 mb-4" aria-label="Freelance HQ home">
-            <span className="grid place-items-center h-9 w-9 rounded-xl bg-gradient-primary shadow-glow">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
-            </span>
-            <span className="font-display text-lg font-bold">
-              Freelance<span className="text-primary">HQ</span>
-            </span>
+            <img src="/logo.png" alt="Freelance HQ" className="h-20 w-auto object-contain" />
           </Link>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
             Premium, affordable websites for cafés, salons, gyms, startups & creators. Built to convert.

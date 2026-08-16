@@ -37,12 +37,7 @@ export const Navbar = () => {
     >
       <nav className="container mx-auto container-px flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group" aria-label="Freelance HQ home">
-          <span className="grid place-items-center h-9 w-9 rounded-xl bg-gradient-primary shadow-glow">
-            <Sparkles className="h-4 w-4 text-primary-foreground" />
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight">
-            Freelance<span className="text-primary">HQ</span>
-          </span>
+          <img src="/logo.png" alt="Freelance HQ" className="h-16 w-auto object-contain" />
         </Link>
 
         <ul className="hidden lg:flex items-center gap-1">
